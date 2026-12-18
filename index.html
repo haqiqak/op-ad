@@ -14,6 +14,8 @@
     --indigo: #6366F1;
     --violet: #8B5CF6;
     --blue: #38BDF8;
+    --red: #F87171;
+    --amber: #FBBF24;
     --ink: #EEF1FF;
     --dim: #8C95B8;
     --serif: "Fraunces", Georgia, "Times New Roman", serif;
@@ -22,200 +24,196 @@
   }
   * { box-sizing: border-box; margin: 0; }
   html, body { height: 100%; }
-  body {
-    background: var(--bg);
-    color: var(--ink);
-    font-family: var(--sans);
-    overflow: hidden;
-    -webkit-font-smoothing: antialiased;
-  }
+  body { background: var(--bg); color: var(--ink); font-family: var(--sans); overflow: hidden; -webkit-font-smoothing: antialiased; }
 
-  /* the stage fills the screen; everything inside is positioned over it */
   .stage {
-    position: relative;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    padding: 24px;
+    position: relative; height: 100%; overflow: hidden;
     background:
-      radial-gradient(60% 50% at 20% 15%, rgba(99, 102, 241, .22), transparent 70%),
-      radial-gradient(55% 45% at 85% 90%, rgba(139, 92, 246, .20), transparent 70%),
+      radial-gradient(60% 50% at 20% 12%, rgba(99, 102, 241, .22), transparent 70%),
+      radial-gradient(55% 45% at 85% 92%, rgba(139, 92, 246, .20), transparent 70%),
       var(--bg);
-    cursor: pointer;
   }
 
-  /* ---------- the inbox drifting behind everything ---------- */
-  .inbox {
-    position: absolute; inset: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
-    pointer-events: none;
-    animation: inboxDim .8s .8s ease forwards, inboxOut .6s 3.5s ease forwards;
-  }
-  .row {
-    width: min(620px, 86vw);
-    display: flex; align-items: center; gap: 12px;
-    padding: 14px 18px;
-    border: 1px solid rgba(140, 149, 184, .14);
-    border-radius: 12px;
-    background: rgba(140, 149, 184, .05);
-    color: var(--dim);
-    font-size: 14px;
-    filter: blur(1.5px);
-    opacity: 0;
-    animation: rowIn .8s ease forwards, drift 6s linear forwards;
-    animation-delay: calc(var(--i) * .08s), 0s;
-  }
-  .row i { width: 8px; height: 8px; border-radius: 50%; background: rgba(140, 149, 184, .4); flex: none; }
-  .row b { font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-  .row span { font-family: var(--mono); font-size: 12px; opacity: .7; }
-  .row.hot {
-    color: var(--ink);
-    border-color: rgba(99, 102, 241, .8);
-    background: rgba(99, 102, 241, .14);
-    box-shadow: 0 0 42px rgba(99, 102, 241, .45);
-    filter: none;
-    animation: rowIn .8s ease forwards, drift 6s linear forwards, glow 1.6s .5s ease-in-out infinite alternate;
-    animation-delay: calc(var(--i) * .08s), 0s, .5s;
-  }
-  .row.hot i { background: var(--blue); box-shadow: 0 0 10px var(--blue); }
-  @keyframes rowIn { to { opacity: 1; } }
-  @keyframes drift { from { transform: translateY(40px); } to { transform: translateY(-70px); } }
-  @keyframes glow { to { box-shadow: 0 0 64px rgba(139, 92, 246, .65); } }
-  @keyframes inboxDim { to { opacity: .28; } }
-  @keyframes inboxOut { to { opacity: 0; } }
-
-  /* ---------- text scenes ---------- */
-  .scene {
-    position: absolute; left: 0; right: 0; top: 0; bottom: 0;
-    display: flex; flex-direction: column; align-items: center; justify-content: center;
-    text-align: center; padding: 24px;
-    opacity: 0; pointer-events: none;
-  }
-  h1, h2 { font-family: var(--serif); font-weight: 600; letter-spacing: -.02em; line-height: 1.05; }
-
-  /* scene 1: the opening, 0.2s to 2.3s */
-  .s1 { animation: show 2.2s .1s ease forwards; }
-  .s1 h1 { font-size: clamp(42px, 9vw, 104px); text-shadow: 0 0 60px rgba(99, 102, 241, .55); }
-  .s1 p {
-    margin-top: 22px; color: var(--dim); font-size: clamp(16px, 2.4vw, 24px);
-    opacity: 0; animation: rise .7s 1s ease forwards;
-  }
-
-  /* scene 2: the question, with the envelope opening under it, 2.3s to 3.7s */
-  .s2 { animation: show 1.5s 2.3s ease forwards; gap: 84px; }
-  .s2 h2 { font-size: clamp(28px, 5vw, 56px); max-width: 20ch; }
-
-  .envelope { position: relative; width: 168px; height: 112px; perspective: 600px; }
-  .env-back, .env-front, .env-flap { position: absolute; inset: 0; border-radius: 10px; }
-  .env-back { background: linear-gradient(#2b2f6b, #1d2050); box-shadow: 0 0 60px rgba(99, 102, 241, .5); }
-  .env-front {
-    background: linear-gradient(135deg, #4a4fc7, #3a3ea8);
-    clip-path: polygon(0 100%, 0 28%, 50% 62%, 100% 28%, 100% 100%);
-  }
-  .env-flap {
-    background: linear-gradient(#6b70ec, #4f54d0);
-    clip-path: polygon(0 0, 100% 0, 50% 62%);
-    transform-origin: top; transform: rotateX(0deg);
-    animation: flap .45s .65s ease forwards; z-index: 3;
-  }
-  @keyframes flap { to { transform: rotateX(180deg); z-index: 0; } }
-  .letter {
-    position: absolute; left: 14px; right: 14px; bottom: 10px; height: 92px; z-index: 1;
-    padding: 12px 12px 0; border-radius: 6px; text-align: left;
-    background: #F4F6FF; color: #1a1d3f; font-size: 10px; line-height: 1.5;
-    transform: translateY(0); animation: letterUp .5s 1s cubic-bezier(.2, .9, .3, 1) forwards;
-  }
-  .letter b { font-family: var(--serif); font-size: 12px; display: block; margin-bottom: 4px; }
-  .letter div { height: 6px; border-radius: 3px; background: #D9DDF5; margin-bottom: 5px; }
-  .letter div:nth-child(3) { width: 70%; }
-  .letter em {
-    font-style: normal; font-family: var(--mono); font-size: 9px; color: #fff;
-    background: var(--indigo); border-radius: 3px; padding: 1px 5px; margin-right: 4px;
-  }
-  @keyframes letterUp { to { transform: translateY(-74px); } }
-  .env-front { z-index: 2; }
-
-  /* scene 3: the closing card, from 3.7s, and it stays */
-  .s3 { opacity: 0; animation: finalIn .9s 3.7s ease forwards; pointer-events: auto; }
-  .s3 .tag { font-family: var(--mono); font-size: 12px; letter-spacing: .18em; color: var(--blue); margin-bottom: 20px; text-transform: uppercase; }
-  .s3 h2 { font-size: clamp(24px, 4.6vw, 60px); text-transform: uppercase; letter-spacing: -.01em; line-height: 1.12; }
-  .s3 h2 span {
-    background: linear-gradient(90deg, #8f94ff, #b794ff 50%, #6fd3ff);
-    -webkit-background-clip: text; background-clip: text; color: transparent;
-  }
-  .s3 .name { margin-top: 28px; font-family: var(--serif); font-size: clamp(22px, 3.4vw, 34px); }
-  .s3 .name small { display: block; margin-top: 4px; font: 400 14px var(--sans); color: var(--dim); }
-  .s3 .line { margin-top: 22px; color: var(--dim); font-size: clamp(14px, 2vw, 18px); max-width: 34ch; }
-  .btn {
-    margin-top: 30px; display: inline-block; text-decoration: none;
-    padding: 12px 22px; border-radius: 999px; font-weight: 500; font-size: 15px; color: #fff;
-    background: linear-gradient(90deg, var(--indigo), var(--violet));
-    box-shadow: 0 0 36px rgba(99, 102, 241, .5);
-    transition: transform .2s, box-shadow .2s;
-  }
-  .btn:hover { transform: translateY(-2px); box-shadow: 0 0 52px rgba(139, 92, 246, .7); }
-  .replay { margin-top: 16px; background: none; border: 0; color: var(--dim); font: 13px var(--sans); cursor: pointer; text-decoration: underline; }
-
-  @keyframes show {
-    0% { opacity: 0; transform: translateY(18px); filter: blur(8px); }
+  /* one pattern for every timed piece: hidden, fades in, holds, fades out; --s is its start, --d its length */
+  .t { opacity: 0; animation: seg var(--d) var(--s) ease both; }
+  @keyframes seg {
+    0% { opacity: 0; transform: translateY(14px); filter: blur(6px); }
     14% { opacity: 1; transform: none; filter: none; }
     84% { opacity: 1; transform: none; filter: none; }
-    100% { opacity: 0; transform: translateY(-14px); filter: blur(6px); }
+    100% { opacity: 0; transform: translateY(-10px); filter: blur(4px); }
   }
-  @keyframes rise { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+
+  /* captions sit above the inbox window */
+  .cap {
+    position: absolute; left: 0; right: 0; top: 9%; text-align: center; padding: 0 20px;
+    font-family: var(--serif); font-weight: 600; letter-spacing: -.01em; line-height: 1.1;
+    font-size: clamp(24px, 4.6vw, 52px);
+  }
+  .cap small { display: block; margin-top: 10px; font: 400 clamp(14px, 2vw, 19px) var(--sans); color: var(--dim); letter-spacing: 0; }
+  .cap.found { text-shadow: 0 0 50px rgba(99, 102, 241, .6); }
+
+  /* ---------- the inbox window ---------- */
+  .win {
+    position: absolute; left: 50%; top: 53%; width: min(560px, 90vw); transform: translate(-50%, -50%);
+    border: 1px solid rgba(140, 149, 184, .2); border-radius: 16px; overflow: hidden;
+    background: rgba(14, 19, 42, .75); box-shadow: 0 30px 80px rgba(0, 0, 0, .5), 0 0 60px rgba(99, 102, 241, .15);
+    animation: winIn .7s ease both, winOut .5s 4.5s ease forwards;
+  }
+  @keyframes winIn { from { opacity: 0; margin-top: 30px; } to { opacity: 1; margin-top: 0; } }
+  @keyframes winOut { to { opacity: 0; } }
+  .bar { display: flex; justify-content: space-between; padding: 12px 18px; font-size: 13px; color: var(--dim); border-bottom: 1px solid rgba(140, 149, 184, .15); }
+  .bar b { color: var(--ink); font-weight: 500; }
+  .view { position: relative; height: 290px; overflow: hidden; }
+  .track { padding: 12px 14px; display: flex; flex-direction: column; gap: 8px; animation: scroll 1.7s .35s cubic-bezier(.3, .1, .2, 1) both; }
+  @keyframes scroll { to { transform: translateY(-410px); } }
+  @keyframes dim { to { opacity: .28; } }
+  .row:not(.hot) { animation: dim .5s 2.4s ease forwards; }
+  @keyframes glow { to { border-color: rgba(139, 92, 246, .9); box-shadow: 0 0 34px rgba(99, 102, 241, .7); background: rgba(99, 102, 241, .16); } }
+  .row {
+    height: 46px; flex: none; display: flex; align-items: center; gap: 12px; padding: 0 14px;
+    border: 1px solid rgba(140, 149, 184, .12); border-radius: 10px; background: rgba(140, 149, 184, .05);
+    color: var(--dim); font-size: 14px;
+  }
+  .row i { width: 8px; height: 8px; border-radius: 50%; background: rgba(140, 149, 184, .45); flex: none; }
+  .row b { font-weight: 500; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .row span { font-family: var(--mono); font-size: 12px; opacity: .7; }
+  .row.hot { color: var(--ink); border-color: rgba(251, 191, 36, .5); }
+  .row.hot span { color: var(--amber); opacity: 1; }
+  .row.hot { animation: glow .5s 2.7s ease forwards; }
+
+  /* the row that matters stays bright while the rest of the list dims, then glows when it is found */
+
+  /* the scanner sweep */
+  .scan {
+    position: absolute; left: 0; right: 0; top: 0; height: 80px; z-index: 3; pointer-events: none; opacity: 0;
+    background: linear-gradient(transparent, rgba(99, 102, 241, .5), rgba(56, 189, 248, .35), transparent);
+    animation: sweep 1s 2.45s ease-in-out both;
+  }
+  @keyframes sweep { 0% { opacity: 0; transform: translateY(-90px); } 15% { opacity: 1; } 85% { opacity: 1; } 100% { opacity: 0; transform: translateY(300px); } }
+
+  /* MISSED */
+  .stamp {
+    position: absolute; left: 50%; top: 50%; z-index: 5; margin: -34px 0 0 -110px; width: 220px; height: 68px;
+    display: grid; place-items: center; border: 4px solid var(--red); border-radius: 10px; color: var(--red);
+    font: 600 40px/1 var(--serif); letter-spacing: .12em; background: rgba(7, 11, 26, .55); opacity: 0;
+    animation: slam .45s 1.75s cubic-bezier(.2, 1.4, .4, 1) forwards, stampOut .4s 2.3s ease forwards;
+  }
+  @keyframes slam { from { opacity: 0; transform: rotate(-9deg) scale(1.9); } to { opacity: 1; transform: rotate(-9deg) scale(1); } }
+  @keyframes stampOut { to { opacity: 0; } }
+
+  /* the found opportunity, drawn from what the app pulls out of an email */
+  .found-card {
+    position: absolute; left: 50%; top: 50%; z-index: 6; width: min(380px, 86%); padding: 18px 20px;
+    border-radius: 14px; background: #F4F6FF; color: #1a1d3f; opacity: 0;
+    box-shadow: 0 0 60px rgba(99, 102, 241, .65), 0 20px 50px rgba(0, 0, 0, .4);
+    animation: cardIn .6s 3.3s cubic-bezier(.2, .9, .3, 1) forwards;
+  }
+  @keyframes cardIn { from { opacity: 0; transform: translate(-50%, -42%) scale(.92); } to { opacity: 1; transform: translate(-50%, -50%) scale(1); } }
+  .found-card .ex { font: 400 10px var(--mono); letter-spacing: .12em; color: #6b70ec; text-transform: uppercase; }
+  .found-card h3 { font: 600 18px/1.25 var(--serif); margin: 4px 0 2px; }
+  .found-card .org { font-size: 13px; color: #55597f; }
+  .found-card dl { display: grid; grid-template-columns: 74px 1fr; gap: 6px 10px; margin: 12px 0; font-size: 13px; }
+  .found-card dt { color: #7a7fa6; }
+  .found-card dd { margin: 0; }
+  .found-card .chip { display: inline-block; font: 400 11px var(--mono); background: #E3E6FB; color: #3a3ea8; border-radius: 4px; padding: 1px 6px; margin-right: 4px; }
+  .found-card .due { color: #b4452a; font-weight: 500; }
+  .found-card .go { display: inline-block; margin-top: 2px; padding: 7px 14px; border-radius: 7px; background: var(--indigo); color: #fff; font-size: 13px; font-weight: 500; }
+
+  /* ---------- the closing card ---------- */
+  .end {
+    position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+    text-align: center; padding: 18px; opacity: 0; animation: finalIn .9s 4.9s ease forwards; pointer-events: none;
+  }
+  .end > * { pointer-events: auto; }
+  .tag { font: 400 12px var(--mono); letter-spacing: .18em; color: var(--blue); margin-bottom: 14px; text-transform: uppercase; }
+  .end h2 { font: 600 clamp(22px, 4.2vw, 52px)/1.12 var(--serif); letter-spacing: -.01em; text-transform: uppercase; }
+  .end h2 span { background: linear-gradient(90deg, #8f94ff, #b794ff 50%, #6fd3ff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+  .name { margin-top: 18px; font: 500 clamp(20px, 3vw, 30px) var(--serif); }
+  .name small { display: block; margin-top: 2px; font: 400 14px var(--sans); color: var(--dim); }
+  .chips { margin-top: 18px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; max-width: 660px; }
+  .chips li { list-style: none; font-size: 13px; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(140, 149, 184, .28); background: rgba(140, 149, 184, .07); color: #c9cfee; }
+  .chips { padding: 0; }
+  .by { margin-top: 20px; font-size: 14px; color: var(--dim); line-height: 1.6; }
+  .by b { color: var(--ink); font-weight: 500; }
+  .btn {
+    margin-top: 20px; display: inline-block; text-decoration: none; padding: 11px 22px; border-radius: 999px;
+    font-weight: 500; font-size: 15px; color: #fff; background: linear-gradient(90deg, var(--indigo), var(--violet));
+    box-shadow: 0 0 36px rgba(99, 102, 241, .5); transition: transform .2s, box-shadow .2s;
+  }
+  .btn:hover { transform: translateY(-2px); box-shadow: 0 0 52px rgba(139, 92, 246, .7); }
+  .replay { margin-top: 10px; background: none; border: 0; color: var(--dim); font: 13px var(--sans); cursor: pointer; text-decoration: underline; }
   @keyframes finalIn { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
 
-  /* anyone who asked their device for less motion gets the closing card straight away */
   @media (prefers-reduced-motion: reduce) {
-    .inbox, .s1, .s2 { display: none; }
-    .s3 { animation: none; opacity: 1; }
+    .win, .cap, .stamp { display: none; }
+    .end { animation: none; opacity: 1; }
   }
-  @media (max-width: 520px) { .envelope { transform: scale(.85); } }
+  @media (max-height: 640px) { .chips { display: none; } }
+  @media (max-width: 520px) { .view { height: 250px; } .stamp { transform-origin: center; } }
 </style>
 </head>
 <body>
-<main class="stage" id="stage" aria-live="polite">
+<main class="stage" id="stage">
 
-  <div class="inbox" aria-hidden="true">
-    <div class="row" style="--i:0"><i></i><b>Your order has shipped</b><span>09:12</span></div>
-    <div class="row" style="--i:1"><i></i><b>Weekly digest: 14 new posts</b><span>08:57</span></div>
-    <div class="row" style="--i:2"><i></i><b>Sale ends tonight</b><span>08:40</span></div>
-    <div class="row hot" style="--i:3"><i></i><b>Call for applications: closes this week</b><span>08:31</span></div>
-    <div class="row" style="--i:4"><i></i><b>Your receipt from the cafeteria</b><span>Yesterday</span></div>
-    <div class="row" style="--i:5"><i></i><b>Reminder: library books due</b><span>Yesterday</span></div>
-    <div class="row" style="--i:6"><i></i><b>New sign-in to your account</b><span>Mon</span></div>
+  <p class="cap t" style="--s:.3s; --d:1.9s">Somewhere in here was a deadline.</p>
+  <p class="cap found t" style="--s:2.5s; --d:1.0s">Opportune finds it.</p>
+  <p class="cap found t" style="--s:3.6s; --d:1.2s">You almost missed this.<small>It was sitting in your inbox all along.</small></p>
+
+  <div class="win" aria-hidden="true">
+    <div class="bar"><b>Inbox</b><span>1,284 unread</span></div>
+    <div class="view">
+      <div class="track">
+        <div class="row"><i></i><b>Your order has shipped</b><span>09:12</span></div>
+        <div class="row"><i></i><b>Weekly digest: 14 new posts</b><span>08:57</span></div>
+        <div class="row"><i></i><b>Sale ends tonight</b><span>08:40</span></div>
+        <div class="row"><i></i><b>Your receipt from the cafeteria</b><span>Yesterday</span></div>
+        <div class="row"><i></i><b>Reminder: library books due</b><span>Yesterday</span></div>
+        <div class="row"><i></i><b>New sign-in to your account</b><span>Mon</span></div>
+        <div class="row"><i></i><b>Newsletter: this month on campus</b><span>Mon</span></div>
+        <div class="row"><i></i><b>Your subscription renews soon</b><span>Sun</span></div>
+        <div class="row"><i></i><b>Photos from the weekend</b><span>Sun</span></div>
+        <div class="row"><i></i><b>Seminar room change</b><span>Sat</span></div>
+        <div class="row hot"><i></i><b>Call for applications</b><span>closes tomorrow</span></div>
+        <div class="row"><i></i><b>Parking permit update</b><span>Fri</span></div>
+        <div class="row"><i></i><b>Welcome to the mailing list</b><span>Fri</span></div>
+        <div class="row"><i></i><b>Your weekly summary</b><span>Thu</span></div>
+        <div class="row"><i></i><b>Security alert</b><span>Thu</span></div>
+        <div class="row"><i></i><b>Event photos available</b><span>Wed</span></div>
+      </div>
+      <div class="scan"></div>
+      <div class="stamp">MISSED</div>
+      <div class="found-card">
+        <div class="ex">Example</div>
+        <h3>Summer Research Internship</h3>
+        <div class="org">Example University</div>
+        <dl>
+          <dt>Deadline</dt><dd class="due">21 Dec</dd>
+          <dt>Skills</dt><dd><span class="chip">Python</span><span class="chip">SQL</span></dd>
+          <dt>Apply</dt><dd><span class="go">Apply on their site</span></dd>
+        </dl>
+      </div>
+    </div>
   </div>
 
-  <section class="scene s1">
-    <h1>You almost missed this.</h1>
-    <p>It was sitting in your inbox all along.</p>
-  </section>
-
-  <section class="scene s2" aria-hidden="true">
-    <h2>What if you never missed another one?</h2>
-    <div class="envelope">
-      <div class="env-back"></div>
-      <div class="letter"><b>Opportunity found</b><div></div><div></div><div></div><em>Deadline</em><em>Skills</em></div>
-      <div class="env-front"></div>
-      <div class="env-flap"></div>
-    </div>
-  </section>
-
-  <section class="scene s3">
+  <section class="end">
     <div class="tag">Opportune</div>
     <h2><span>Don't just check your email.</span><br>Discover it.</h2>
     <p class="name">Opportune<small>Smart Email Organizer</small></p>
-    <p class="line">The next opportunity might already be in your inbox. Don't miss it.</p>
+    <ul class="chips">
+      <li>Reads Gmail, read-only</li>
+      <li>Sorts internships, jobs, scholarships and events</li>
+      <li>Finds deadlines, skills and apply links</li>
+      <li>Compares skills with your CV</li>
+      <li>Tracks your applications</li>
+    </ul>
+    <p class="by">Built by <b>Haqiq Azeem Khan</b> and <b>Ubaid Sukhera</b><br>CS 344 Web Engineering, NUST &middot; MongoDB, Express, React, Node</p>
     <a class="btn" href="https://opportune-b858.onrender.com" target="_blank" rel="noopener">See Opportune</a>
     <button class="replay" id="replay" type="button">Watch again</button>
   </section>
 
 </main>
 <script>
-  document.getElementById('replay').addEventListener('click', function (event) {
-    event.stopPropagation()
-    location.reload()
-  })
+  document.getElementById('replay').addEventListener('click', function () { location.reload() })
 </script>
 </body>
 </html>
