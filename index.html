@@ -144,10 +144,6 @@
   .replay { margin-top: 10px; background: none; border: 0; color: var(--dim); font: 13px var(--sans); cursor: pointer; text-decoration: underline; }
   @keyframes finalIn { from { opacity: 0; transform: translateY(18px); filter: blur(8px); } to { opacity: 1; transform: none; filter: none; } }
 
-  @media (prefers-reduced-motion: reduce) {
-    .win, .cap, .stamp { display: none; }
-    .end { animation: none; opacity: 1; }
-  }
   @media (max-height: 640px) { .chips { display: none; } }
   @media (max-width: 520px) { .view { height: 250px; } .stamp { transform-origin: center; } }
 </style>
